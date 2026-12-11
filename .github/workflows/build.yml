@@ -24,7 +24,8 @@ jobs:
             libfltk1.4-dev fltk-options fluid fltk1.4-games \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
-            libpango1.0-dev libcairo2-dev libgl-dev libglu1-mesa-dev \
+            libpango1.0-dev libcairo2-dev libgl-dev libglu1-mesa-dev libegl-dev \
+            libwayland-dev libxkbcommon-dev libsm-dev libice-dev \
             libdecor-0-dev libdbus-1-dev libsysprof-6-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
           # Work around fltk1.4 1.4.3-1 (trixie) export bugs: duplicate imported
@@ -67,7 +68,8 @@ jobs:
             libfltk1.4-dev fltk-options fluid fltk1.4-games \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
-            libpango1.0-dev libcairo2-dev libgl-dev libglu1-mesa-dev \
+            libpango1.0-dev libcairo2-dev libgl-dev libglu1-mesa-dev libegl-dev \
+            libwayland-dev libxkbcommon-dev libsm-dev libice-dev \
             libdecor-0-dev libdbus-1-dev libsysprof-6-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
           # Work around fltk1.4 1.4.3-1 (trixie) export bugs: duplicate imported
