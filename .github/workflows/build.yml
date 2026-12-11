@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+      - osc-meter-subscription
+      - 'vibe/**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ github.ref_name }})
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install toolchain and dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates nodejs \
+            build-essential cmake pkg-config \
+            libfltk1.4-dev fltk-options fluid \
+            libjack-jackd2-dev liblo-dev libasound2-dev \
+            liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
+            libclap-dev libpango1.0-dev \
+            libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
+          [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+
+  build-osc-meter-subscription:
+    name: Build osc-meter-subscription branch
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.ref == 'refs/heads/main' ||
+      startsWith(github.ref, 'refs/heads/vibe/')
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install toolchain and dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates nodejs \
+            build-essential cmake pkg-config \
+            libfltk1.4-dev fltk-options fluid \
+            libjack-jackd2-dev liblo-dev libasound2-dev \
+            liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
+            libclap-dev libpango1.0-dev \
+            libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
+          [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+
+      - name: Checkout osc-meter-subscription
+        uses: actions/checkout@v4
+        with:
+          ref: osc-meter-subscription
+          submodules: recursive
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
