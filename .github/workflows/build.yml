@@ -21,12 +21,20 @@ jobs:
           apt-get install -y --no-install-recommends \
             git ca-certificates nodejs \
             build-essential cmake pkg-config \
-            libfltk1.4-dev fltk-options fluid \
+            libfltk1.4-dev fltk-options fluid fltk1.4-games \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
             libpango1.0-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
+          # Work around fltk1.4 1.4.3-1 (trixie) export bugs: duplicate imported
+          # targets and unexpanded ${DEB_HOST_MULTIARCH} / missing game bins.
+          sed -i '/^add_library(fltk::\(fluid\|fluid-shared\|options\|options-shared\) /d' /usr/share/fltk/FLTK-Targets-none.cmake
+          sed -i 's|${DEB_HOST_MULTIARCH}|x86_64-linux-gnu|g' /usr/share/fltk/FLTK-Targets-none.cmake /usr/share/fltk/FLTK-Targets.cmake
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+          ln -sf /usr/games/flblocks /usr/bin/blocks
+          ln -sf /usr/games/flcheckers /usr/bin/checkers
+          ln -sf /usr/games/flpuzzle /usr/bin/glpuzzle
+          ln -sf /usr/games/flsudoku /usr/bin/sudoku
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,12 +62,20 @@ jobs:
           apt-get install -y --no-install-recommends \
             git ca-certificates nodejs \
             build-essential cmake pkg-config \
-            libfltk1.4-dev fltk-options fluid \
+            libfltk1.4-dev fltk-options fluid fltk1.4-games \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
             libpango1.0-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
+          # Work around fltk1.4 1.4.3-1 (trixie) export bugs: duplicate imported
+          # targets and unexpanded ${DEB_HOST_MULTIARCH} / missing game bins.
+          sed -i '/^add_library(fltk::\(fluid\|fluid-shared\|options\|options-shared\) /d' /usr/share/fltk/FLTK-Targets-none.cmake
+          sed -i 's|${DEB_HOST_MULTIARCH}|x86_64-linux-gnu|g' /usr/share/fltk/FLTK-Targets-none.cmake /usr/share/fltk/FLTK-Targets.cmake
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+          ln -sf /usr/games/flblocks /usr/bin/blocks
+          ln -sf /usr/games/flcheckers /usr/bin/checkers
+          ln -sf /usr/games/flpuzzle /usr/bin/glpuzzle
+          ln -sf /usr/games/flsudoku /usr/bin/sudoku
 
       - name: Checkout osc-meter-subscription
         uses: actions/checkout@v4
