@@ -31,6 +31,7 @@ jobs:
           sed -i '/^add_library(fltk::\(fluid\|fluid-shared\|options\|options-shared\) /d' /usr/share/fltk/FLTK-Targets-none.cmake
           sed -i 's|${DEB_HOST_MULTIARCH}|x86_64-linux-gnu|g' /usr/share/fltk/FLTK-Targets-none.cmake /usr/share/fltk/FLTK-Targets.cmake
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+          [ -e /usr/bin/fltk-options-shared ] || ln -s /usr/bin/fltk-options /usr/bin/fltk-options-shared
           ln -sf /usr/games/flblocks /usr/bin/blocks
           ln -sf /usr/games/flcheckers /usr/bin/checkers
           ln -sf /usr/games/flpuzzle /usr/bin/glpuzzle
@@ -72,6 +73,7 @@ jobs:
           sed -i '/^add_library(fltk::\(fluid\|fluid-shared\|options\|options-shared\) /d' /usr/share/fltk/FLTK-Targets-none.cmake
           sed -i 's|${DEB_HOST_MULTIARCH}|x86_64-linux-gnu|g' /usr/share/fltk/FLTK-Targets-none.cmake /usr/share/fltk/FLTK-Targets.cmake
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
+          [ -e /usr/bin/fltk-options-shared ] || ln -s /usr/bin/fltk-options /usr/bin/fltk-options-shared
           ln -sf /usr/games/flblocks /usr/bin/blocks
           ln -sf /usr/games/flcheckers /usr/bin/checkers
           ln -sf /usr/games/flpuzzle /usr/bin/glpuzzle
