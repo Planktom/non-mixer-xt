@@ -24,7 +24,7 @@ jobs:
             libfltk1.4-dev fltk-options fluid \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
-            libclap-dev libpango1.0-dev \
+            libpango1.0-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
 
@@ -34,7 +34,7 @@ jobs:
           submodules: recursive
 
       - name: Configure
-        run: cmake -S . -B build
+        run: cmake -S . -B build -DEnableCLAPSupport=OFF
 
       - name: Build
         run: cmake --build build -j "$(nproc)"
@@ -57,7 +57,7 @@ jobs:
             libfltk1.4-dev fltk-options fluid \
             libjack-jackd2-dev liblo-dev libasound2-dev \
             liblilv-dev libsuil-dev libzix-dev liblrdf0-dev lv2-dev ladspa-sdk \
-            libclap-dev libpango1.0-dev \
+            libpango1.0-dev \
             libx11-dev libxfixes-dev libxinerama-dev libxcursor-dev libxft-dev libxrender-dev
           [ -e /usr/bin/fluid-shared ] || ln -s /usr/bin/fluid /usr/bin/fluid-shared
 
@@ -68,7 +68,7 @@ jobs:
           submodules: recursive
 
       - name: Configure
-        run: cmake -S . -B build
+        run: cmake -S . -B build -DEnableCLAPSupport=OFF
 
       - name: Build
         run: cmake --build build -j "$(nproc)"
