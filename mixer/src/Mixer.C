@@ -59,6 +59,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <ftw.h>
 
 #include <lo/lo.h>
 
@@ -87,6 +88,21 @@ bool b_use_escape_key = true;
 bool b_use_ctrl_w_key = true;
 
 Spatialization_Console *Mixer::spatialization_console = 0;
+
+static int
+remove_cb( const char *fpath, const struct stat *, int, struct FTW * )
+{
+    return remove ( fpath );
+}
+
+static void
+remove_directory_recursive( const char *path )
+{
+    if ( !path || !*path )
+        return;
+
+    nftw ( path, remove_cb, 64, FTW_DEPTH | FTW_PHYS );
+}
 
 struct both_slashes
 {
@@ -354,7 +370,10 @@ Mixer::cb_menu( Fl_Widget* o )
 
         if ( s )
         {
-            for ( int i = atoi ( s ); i > 0; i-- )
+            int n = atoi ( s );
+            if ( n > MAX_PORTS )
+                n = MAX_PORTS;
+            for ( int i = n; i > 0; i-- )
                 command_add_strip ( );
         }
     }
@@ -1439,11 +1458,8 @@ Mixer::save( void )
     {
         for ( unsigned int i = 0; i < remove_custom_data_directories.size ( ); ++i )
         {
-            std::string remove_custom_data = "exec rm -r '";
-            remove_custom_data += remove_custom_data_directories[i];
-            remove_custom_data += "'";
-            DMESSAGE ( "Remove = %s", remove_custom_data.c_str ( ) );
-            system ( remove_custom_data.c_str ( ) );
+            DMESSAGE ( "Remove = %s", remove_custom_data_directories[i].c_str ( ) );
+            remove_directory_recursive ( remove_custom_data_directories[i].c_str ( ) );
         }
         remove_custom_data_directories.clear ( );
     }

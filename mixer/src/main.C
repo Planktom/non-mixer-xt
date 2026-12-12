@@ -128,15 +128,38 @@ const int MAX_PORTS = 100; // extern
 const int MINIMUM_WINDOW_WIDTH = 400;   // extern
 
 #include <errno.h>
+#include <ftw.h>
+
+static int
+remove_cb( const char *fpath, const struct stat *, int, struct FTW * )
+{
+    return remove ( fpath );
+}
+
+static void
+remove_directory_recursive( const char *path )
+{
+    if ( !path || !*path )
+        return;
+
+    nftw ( path, remove_cb, 64, FTW_DEPTH | FTW_PHYS );
+}
 
 static int
 ensure_dirs( void )
 {
-    asprintf ( &user_config_dir, "%s/.config/%s", getenv ( "HOME" ), USER_CONFIG_DIR );
+    const char *home = getenv ( "HOME" );
+    if ( !home || !*home )
+    {
+        fprintf ( stderr, "Error: HOME environment variable is not set.\n" );
+        return 0;
+    }
+
+    asprintf ( &user_config_dir, "%s/.config/%s", home, USER_CONFIG_DIR );
     asprintf ( &clipboard_dir, "%s/%s", user_config_dir, "clipboard" );
 
-    int r = mkdir ( user_config_dir, 0777 );
-    mkdir ( clipboard_dir, 0777 );
+    int r = mkdir ( user_config_dir, 0700 );
+    mkdir ( clipboard_dir, 0700 );
 
     return r == 0 || errno == EEXIST;
 }
@@ -165,7 +188,6 @@ void
 sigterm_handler( int )
 {
     stop_process = true; // if NSM, stop jack process calls
-    mixer->save_window_sizes ( );
     got_sigterm = 1;
 }
 
@@ -175,6 +197,7 @@ check_sigterm( void * )
     if ( got_sigterm )
     {
         MESSAGE ( "Got SIGTERM, quitting..." );
+        mixer->save_window_sizes ( );
         return;
     }
     Fl::repeat_timeout ( 0.1f, check_sigterm );
@@ -249,6 +272,12 @@ main( int argc, char **argv )
     thread.set ( );
 
     ensure_dirs ( );
+
+    if ( !user_config_dir )
+    {
+        fprintf ( stderr, "Error: cannot create/open user config directory.\n" );
+        return 1;
+    }
 
     signal ( SIGTERM, sigterm_handler );
     signal ( SIGHUP, sigterm_handler );
@@ -495,10 +524,7 @@ main( int argc, char **argv )
     /* Delete clipboard contents because if the strip contains custom data then it will accumulate */
     if ( clipboard_dir )
     {
-        std::string remove_clipboard = "exec rm -r '";
-        remove_clipboard += clipboard_dir;
-        remove_clipboard += "'";
-        system ( remove_clipboard.c_str ( ) );
+        remove_directory_recursive ( clipboard_dir );
     }
 
 #ifdef NMXT_PATCH_SUPPORT
